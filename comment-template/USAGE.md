@@ -6,19 +6,47 @@
 
 ## 怎么使用
 
+- 只发图片，或只发图片加风格词（如“保时捷”），默认走 Apply。即使上次是单独生成 Mockup，也无需再写“发送apply”或“创建apply”。先上传原图，再生成并上传 1 张包含 01–10 编号方案的合成图，结果仅在当前对话返回。明确指定其他任务或为待处理任务补图时，按该任务执行。
 - 说“帮我创建一个 comment：删除按钮前应该增加确认弹窗”，会得到完整的英文评审评论和对应 Reason。
-- 说“替换文字：Change 免费试用 to 开始体验”，会生成文案替换格式，并保留模板中的链接和 prompt 区域。
-- 上传一张界面截图并说“创建 mockup，Apple”，会按 Apple 风格生成新的界面 mockup。
+- 说“替换文字：把 ACTIVITY NOTIFICATION 改为 Activity notifications”，评论开头会分三行显示原文、Change to 和新文案。
+
+  ACTIVITY NOTIFICATION<br>
+  Change to<br>
+  Activity notifications
+
+- 上传一张界面截图并说“创建 mockup，Apple”，会按 Apple 风格生成界面 mockup，自动上传后只返回图片网址。
 - 说“取消 Comment：这个改动会降低主要操作的可见性”，会得到取消评论结构和简洁的拒绝理由。
 
 ## 要准备什么
 
-普通评论不需要额外配置。生成 mockup 时需要先上传一张清晰的界面截图；如需特定风格，同时提供品牌或风格名称。若没有 Before 或 mockup 的公共链接，输出会保留可替换的链接占位。
+普通文字评论不需要截图。Apply 优先使用本次提供或明确指定的原图。没有附件时沿用当前对话中最近一张明确相关的用户原图。若没有可用原图或指向不明，会先请你提供或确认截图。以下风格规则适用于 Apply、单独生成 Mockup 和评论配图。
+
+- 同时提供图片和风格时，使用本次图片，先将风格词转为英文，例如“保时捷”对应 Porsche。
+- 只给图片时，沿用本对话中上一次实际使用的风格。没有可沿用的风格时，自动使用默认风格 Audi，无需再次输入。
+- 单独创建 Mockup 时若只给风格词，用最近一张你提供的原图重新设计。没有可用原图时，直接返回完整的英文生图提示词。
+
+所有模式都在出图前核对内容、布局、比例和编号，每张合成图只生成一次。需要两张合成图时，两组提示词各生成一次。除非你明确要求修改，出图后直接使用首版，不再自动修图或重做。
+
+每张合成图包含 10 个方案，按从左到右、从上到下的顺序在界面外标注 01–10。使用白底，避免大面积黑色和风格品牌的标志、产品元素。每个界面约为 9:16，等比缩放并完整展示，必要时加宽画布和留白。方案应在视觉、布局、组件、信息层级和细节上有实质差异。除你指定的改动外，保留原始内容和全部功能。
+
+创建普通评论或文案替换评论时，技能会将本次提供的原始截图按原样上传到团队图床，把返回的网址填入 Before。若已指定 Before 网址，则优先使用该网址，不重复上传。没有原图或可用链接时保留 XXX。
 
 ## 输出什么
 
-普通模式输出固定结构的英文设计评论，包括建议、Reason、Before、两组 mockup 链接和 prompts。Mockup-only 模式输出实际使用的图像生成描述与生成图片；取消评论模式输出一条精简的英文取消评论。
+评论按正常段落排版，网址可直接点击，缺失的 Before 和 Mockup 链接标记为 XXX。普通评论和文案替换评论中，Before 后的字段是模板固定文案，随评论一起输出，不触发额外操作。
+
+成功生成并上传后，用链接交付 Mockup。回复中不附图片、缩略图或本地路径。
+
+- Apply 先输出固定文案 “Done on sm flutter test environment, to be applied to sm flutter product app in xx version.”，再依次输出 Screenshot or Video（原图链接）、ChatGPT prompts（带英文风格词的简短提示词）、ChatGPT mockup screenshot（成图链接）。四段之间各空一行。仅在明确指定发布版本时替换 xx。风格依次取本次指定、最近实际使用、默认 Audi。
+- 普通评论在 Before 后空一行，再固定显示 `After:fix it`，然后按生成顺序填入两个 Mockup 网址。
+- 文案替换在 Before 的下一行默认显示 `Check with the AI Mentor chatgpt: xxx`，保留两个 Mockup 网址。只有你单独指定 AI Mentor 网址时才会替换 xxx。
+- 取消评论保留取消模板，填入一个 Mockup 网址。
+- 单独生成 Mockup 或明确要求只给链接时，只返回可点击的图片网址，按生成顺序每行一个。
+
+所有模式默认采用自动上传，统一使用同一套规则。已授权自动上传时，技能按当前模式将所需原图或成图直接上传到团队图床 s.utui.cc，保留头像、昵称、消息预览等原有内容，不重复询问。可以在当次请求中指定不上传或先脱敏。系统要求的授权和安全审核仍然适用。
+
+在 macOS 14 及以上系统中，技能会用 Swift 工具直接向团队图床申请上传签名，再将成图上传到 S3。需要安装 Xcode 或命令行工具。首次登录或会话过期时，请在工具打开的独立「图床登录」窗口完成公司账号登录。该窗口与 Chrome 的登录状态相互独立。登录完成后工具会自动继续，不需要手动选图、复制 Cookie 或登录 czar。S3 确认成功后才返回图片网址。完整评论按生成顺序回填链接。每张含 10 个方案的合成图只上传一次。访问链接可能需要团队登录。取消评论和单独生成 Mockup 时只上传成图。遇到权限或安全审核拦截时会停止上传并说明原因。上传失败时会保留成功的链接并提示具体是哪张图，完整评论中缺失的链接保留占位符。跳过上传或上传失败时也不会改发图片。
 
 ## 使用注意事项
 
-The generated review comment is designed for direct use in email and design-review tools. Check the Before link before sending, replace placeholder links when no public image URL is available, and provide a clear screenshot when requesting mockups. The skill keeps the original interface color tone unless the request explicitly asks for a visual change. For reliable results, state whether the task is a normal suggestion, a copy replacement, a mockup-only request, or a cancellation. When naming a brand style, use the exact spelling that should appear in the final English prompts.
+The generated review comment is designed for direct use in email and design-review tools. Check the Before link before sending, replace placeholder links when no team image link is available, and provide a clear screenshot when requesting mockups. The skill keeps the original interface color tone unless the request explicitly asks for a visual change. For reliable results, state whether the task is a normal suggestion, a copy replacement, a mockup-only request, or a cancellation. The skill translates style terms into English and reuses only the latest relevant style in this conversation.
