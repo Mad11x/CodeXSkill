@@ -1,0 +1,4 @@
+interface:
+  display_name: "RT-operation"
+  short_description: "处理图片 Apply、创建 RT 或草稿，查询 DE4 待办、统计、详情及评论"
+  default_prompt: "使用 $rt-operation 查看我的 DE4 Todo List。"

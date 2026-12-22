@@ -1,0 +1,33 @@
+# RT-operation 使用说明
+
+只有实际生成 Mockup 或上传图片时才会查找共享的 `mockup-generator`。已安装时直接读取本机版本，不访问 Git，也不会自动升级。未安装时，首次使用会从 `Mad11x/CodeXSkill` 的 main 分支安装到 `~/.agents/skills/mockup-generator`，需要 Python 3.9+、Git、网络和仓库读取权限。纯文本和查询任务不检查图片依赖。出图需要内置图像生成工具，团队上传需要 macOS 14+ 和 Swift 命令行工具。创建 RT 和查询统一使用 Python 3.9+ 与 macOS 钥匙串里的同一个 API Token。
+
+## Apply
+
+只发图片、图片加风格词或明确输入 `apply`、`发送apply`、`创建apply`。优先用当前原图。明确要求 Apply 但没有附图时，使用最近的明确原图，无可用原图时请用户提供。上传原图后生成一张带 01–10 编号的合图并上传。风格依次取本次指定、最近实际使用、默认 Audi。
+
+成功后仅返回固定版本说明、Screenshot or Video、ChatGPT prompts 和 ChatGPT mockup screenshot 四段，默认版本为 xx。Apply 不提交工单。
+
+## 创建 RT 工单
+
+说“创建 RT，只生成内容”或“创建 RT，不真的创建”时，只跳过向 RT 提交工单这一步。提供截图时，仍会上传原图，生成并上传一张带风格的 Mockup，返回带前缀的 Title 和含两个图片链接的完整正文。明确要求不上传或不生图时按当次要求执行。
+
+明确要求创建 RT 时，技能通过 RT API v2 提交。标题优先使用你给出的 Title，否则用英文概括修改建议。所有 RT 标题统一以 `SeniorMatch-` 开头，前缀后不加空格，已有前缀时不会重复添加。正文从 `Content:` 开始，保留 Reason、Before、After 和一组 Mockup 链接及提示词。只有文字时，缺失的图片链接使用 XXX。
+
+| 字段 | 取值 |
+| --- | --- |
+| 工作区和项目 | MS / DE4 |
+| Assignees | MadMa |
+| Modules | Others |
+| Platforms | Flutter |
+| Category | SM iOS |
+| Sites | sm |
+| 状态、优先级、类型 | DE4 当前默认值 |
+
+创建前会在 DE4 的可指派成员中匹配 MadMa。找不到唯一匹配时暂停提交。已有查询令牌时直接复用，无需登录 RT 网页。首次配置或令牌失效时，在技能目录的交互终端运行 `python3 -B scripts/todo.py --configure`，按提示隐藏输入令牌。遇到 403 时检查 DE4 及接口权限。使用 `python3 -B scripts/rt_work_item.py --check` 可只读检查配置，无法据此确认写入权限。图床登录独立处理。成功后回复末尾附上工单链接。若提交结果不确定，先在 DE4 核对，避免重复创建。只看示例、预览草稿或修改模板时不会提交工单。
+
+## 只读查询
+
+- `todo list` 查看本人的 DE4 待办。
+- `我创建的` 统计本月本人创建、分配给本人且平台包含 Flutter 的工单，追加“列表”查看明细。
+- `获取详情 361316` 或 `获取评论 360367` 自动补全 DE4 编号，展示原文和中文翻译。

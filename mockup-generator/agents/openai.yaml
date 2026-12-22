@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mockup Generator"
+  short_description: "根据截图生成十款编号界面方案，或将原图直接上传至团队图床并返回链接"
+  default_prompt: "使用 $mockup-generator，根据我提供的截图生成一组 Audi 风格的 Mockup，上传后只返回图片链接。"
