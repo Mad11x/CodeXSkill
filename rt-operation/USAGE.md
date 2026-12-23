@@ -1,5 +1,7 @@
 # RT-operation 使用说明
 
+上传、改图和生成 Mockup 前，先用 macOS 14+ 的 Vision 在本机检测人脸，再检查头像、侧脸和多人照片。有人脸时只用遮挡后的副本作为后续原图，无人脸时沿用原文件。原文件不会被覆盖。成图也会检查。无法确认遮挡效果时暂停相关图片操作。
+
 只有实际生成 After、Mockup 或上传图片时才会查找共享的 `mockup-generator`。已安装时直接读取本机版本，不访问 Git，也不会自动升级。未安装时，首次使用会从 `Mad11x/CodeXSkill` 的 main 分支安装到 `~/.agents/skills/mockup-generator`，需要 Python 3.9+、Git、网络和仓库读取权限。纯文本和查询任务不检查图片依赖。出图需要内置图像生成工具，团队上传需要 macOS 14+ 和 Swift 命令行工具。创建 RT 和查询统一使用 Python 3.9+ 与 macOS 钥匙串里的同一个 API Token。
 
 RT 的 After 自动按 Content 在原图上改图。Apply 和 RT 的十方案 Mockup 仍独立使用原图和预设提示词，默认仅替换风格。要同时修改十方案合图，可另写“Mockup 里也把编辑按钮移到标题右侧”。

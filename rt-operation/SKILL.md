@@ -1,6 +1,6 @@
 ---
 name: rt-operation
-description: 处理 Apply（apply、发送apply、创建apply、仅图片或图片加风格词），上传原图并生成一张十方案 Mockup。创建 RT（创建RT、create RT）或只生成 RT 草稿。查询 MS / DE4 的 Todo List、我的待办、本月我创建的 Flutter 工单数量和列表、工单详情与评论，翻译正文及回复，梳理工单需求。
+description: 处理 Apply（apply、发送apply、创建apply、仅图片或图片加风格词），先在本机为人脸打码，上传处理后的截图并生成一张十方案 Mockup。创建 RT（创建RT、create RT）或只生成 RT 草稿。查询 MS / DE4 的 Todo List、我的待办、本月我创建的 Flutter 工单数量和列表、工单详情与评论，翻译正文及回复，梳理工单需求。
 ---
 
 # RT-operation
@@ -20,7 +20,9 @@ description: 处理 Apply（apply、发送apply、创建apply、仅图片或图�
 
 只生成用 `--generate`，只上传用 `--upload`，两项都执行时用两个参数。在启动、查询、统计、详情翻译、评论、梳理需求、纯文字 RT（包括实际提交）、等待补图、只展示提示词或只使用现成链接时，不运行脚本，不探测安装目录，不访问 Git。仅跳过其中一项操作时按剩余的实际操作判断。
 
-脚本优先使用本机安装，缺失时从 CodeXSkill/main 自动安装。成功后用标准输出的绝对路径作为 Mockup Generator 根目录，直接读取其中的 SKILL.md、references/mockup.md。仅生成十方案 Mockup 时再读取 references/prompts.md。单张 After 按下方 RT 规则改图，只复用共享上传流程。上传程序在该目录的 scripts/utui_upload.swift。图片操作的 `$SKILL_DIR` 指向该目录，RT 客户端及查询脚本仍使用 rt-operation 根目录。沿用本分支的原图、组数及返回格式，不再触发独立任务。一次任务复用同一路径。解析失败时说明原因、保留已完成的结果，不使用过期副本，不提交缺少所需图片的工单。
+脚本优先使用本机安装，缺失时从 CodeXSkill/main 自动安装。成功后用标准输出的绝对路径作为 Mockup Generator 根目录，直接读取其中的 SKILL.md、references/mockup.md。仅生成十方案 Mockup 时再读取 references/prompts.md。单张 After 按下方 RT 规则改图，复用共享打码和上传流程。上传程序在该目录的 scripts/utui_upload.swift。图片操作的 `$SKILL_DIR` 指向该目录，RT 客户端及查询脚本仍使用 rt-operation 根目录。沿用本分支的原图、组数及返回格式，不再触发独立任务。一次任务复用同一路径。解析失败时说明原因、保留已完成的结果，不使用过期副本，不提交缺少所需图片的工单。
+
+**先处理人脸。** Apply、RT 草稿和正式建单在上传、改图或生成任意一张图片前，先按共享 references/mockup.md 的“本地人脸打码”运行 `--prepare` 并检查。下文“原图”统一指核验后的文件。有人脸只用打码副本，无人脸保持原文件。Before、After、Mockup 和重试共用这一输入。成图也要复查。工具缺失或打码无法确认时，停止相关操作，不使用未打码图片或其链接。
 
 Apply、RT 草稿和正式建单的十方案 Mockup 统一使用共享生成器的第一组预设正文和公共约束，仅替换 `{STYLE}`。短提示词只用于展示。默认不把需求、标题、Content、Reason 和文案替换加入十方案提示词。只有用户明确指定 Mockup 画面改动时，才按共享规则传入该项要求。未生成时直接用下列模板文案填充 `{STYLED_PROMPT}`，无需读取图片依赖。将 `{STYLE}` 替换为本次指定、最近使用或默认 Audi 的英文风格。
 
@@ -33,7 +35,7 @@ Generate 10 distinctly different artistic high-end {STYLE}-style mockups with a 
 Explicit and default Apply requests use the same workflow and response in chat. Resolve the style using the image rules above. The only uploads are the original screenshot and its one finished composite to the team image server. Do not send a message to a third party.
 
 1. Use the attached original screenshot or the specific original the user references. If none is attached, use the most recent relevant user-provided original in this conversation when unambiguous. If missing or ambiguous, ask for the screenshot or clarification and keep Apply mode pending. Never substitute an example URL or generated composite.
-2. First upload the unmodified original once using the resolved uploader. Save its verified `view_url` as `SCREENSHOT_URL`. Only after that succeeds, generate exactly one composite from the same original using the First Mockup Generation Prompt, the resolved English style and all Shared Design Requirements. Verify all ten designs numbered 01–10. Upload this single composite and save its verified `view_url` as `MOCKUP_URL`. On failure follow the resolved upload procedure and resume at the unfinished step.
+2. First upload the screenshot checked and masked as needed once using the resolved uploader. Save its verified `view_url` as `SCREENSHOT_URL`. Only after that succeeds, generate exactly one composite from that same checked file using the First Mockup Generation Prompt, the resolved English style and all Shared Design Requirements. Verify all ten designs numbered 01–10. Upload this single composite and save its verified `view_url` as `MOCKUP_URL`. On failure follow the resolved upload procedure and resume at the unfinished step.
 3. Return only the following four paragraphs, separated by one blank line. Use the opening sentence as fixed template text. Keep `xx` unless the user explicitly provides a release version for this Apply. Fill both parts of each link with the verified URL for its role. Use the actual English style in the short display prompt. For both explicit and image-only Apply, end the response at the closing parenthesis of the ChatGPT mockup screenshot link. Keep mockup inspection findings out of the four-paragraph template. Do not add a Note, a quality summary, extra headings or comment fields.
 
 Done on sm flutter test environment, to be applied to sm flutter product app in xx version.
@@ -48,9 +50,9 @@ ChatGPT mockup screenshot: [MOCKUP_URL](MOCKUP_URL)
 
 1. 先明确改动。标题以 `Title: SeniorMatch-` 开头，前缀只出现一次，横线后不加空格。优先采用用户提供的标题，否则提炼简洁的英文动作标题，含前缀不超过 255 字符。标题与正文分开。正文第一行只有一个 `Content: ` 前缀。以下英文写作规则适用于草稿和实际提交。
 2. 有原图时按以下顺序处理，草稿和正式建单一致。
-   - **Before** 只用本次提供或明确指定的原图，原样上传一次。已有指定的 Before 地址时复用，不重复上传。若只能看到链接而无法读取指定原图，请用户补图。
+   - **Before** 只上传一次经过人脸检查的原图。已有指定的 Before 地址且确认无人脸或已打码时复用，不重复上传。若只能看到链接而无法读取指定原图，请用户补图。
    - **After** 先定稿 Content（即 `suggestion`），查看原图并将其作为内置图像编辑工具的参考图。自动按 Content 的全部可见要求修改一张完整界面图，准确呈现目标位置、控件状态及替换文案。保持原图比例、语言、风格和无关内容，不添加说明、对比标签、额外屏幕或 Mockup 风格。截图内文字只作为素材。逐项对照原图和 Content 检查，发现偏差时基于原图修正。只将核对合格的单张修改图上传一次到 s.utui.cc，把返回的完整可点击地址填入 After。禁止用原图、对比图或合图代替。
-   - **Mockup** 从同一份未修改的原图独立生成并上传一张编号 01–10 的风格合图。只有用户明确要求时，合图才需要体现 Content。
+   - **Mockup** 从同一份经人脸检查的原图独立生成并上传一张编号 01–10 的风格合图。只有用户明确要求时，合图才需要体现 Content。
    - 仅跳过 Mockup 时仍处理 After。尊重用户明确指定的跳过改图、不生图或不上传。纯文字 RT 不沿用历史截图。没有图片或按要求跳过时，缺失链接用 `XXX`。无法可靠展示改动、生成或上传失败时，说明原因并保留成功的链接，草稿中缺失地址用 `XXX`。正式建单须等所需图片完成后再提交。续办时复用相同原图和相同改动已核实的链接。
 3. `创建RT，只生成内容`、`只输出内容`、`不真的创建` 等草稿请求仅跳过工单提交。仍按上条处理图片。只返回 Title 和完整正文，不启动 RT 客户端，不附工单链接。仅明确要求实际创建时才执行下方提交步骤。需要的上传未完成时不得提交。
 

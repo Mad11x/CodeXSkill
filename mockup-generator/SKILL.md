@@ -11,7 +11,7 @@ description: 独立生成界面 Mockup 或上传图片到 s.utui.cc。用于“�
 
 | 用户意图 | 上传原图 | 生成与上传合图 |
 |---|---|---|
-| 上传图片、只上传原图、上传已有 Mockup | 按用户指定的原文件逐一上传 | 无 |
+| 上传图片、只上传原图、上传已有 Mockup | 逐一检查人脸并上传处理后的文件 | 无 |
 | 生成 Mockup、生成 Mockup 保时捷 | 否 | 1 张风格合图 |
 | 生成两组 Mockup | 否 | 先风格版，再独立生成无品牌版，各 1 张 |
 | 上传原图并生成 Mockup | 先上传一次 | 原图上传成功后按要求生成 1 或 2 张 |
@@ -21,7 +21,7 @@ description: 独立生成界面 Mockup 或上传图片到 s.utui.cc。用于“�
 
 ## 执行
 
-先读取 [生成与上传规则](references/mockup.md)。按上表选择执行步骤。需要提示词时读取 [提示词](references/prompts.md)，仅上传时直接使用 [上传程序](scripts/utui_upload.swift)。当前技能根目录即 `$SKILL_DIR`。
+先读取 [生成与上传规则](references/mockup.md)。按上表选择执行步骤。上传、改图、生成前必须先按其中的“本地人脸打码”运行 `--prepare` 并检查结果。有人脸只用打码副本，无人脸沿用原图。需要提示词时读取 [提示词](references/prompts.md)，仅上传也须预处理，再使用 [上传程序](scripts/utui_upload.swift)。当前技能根目录即 `$SKILL_DIR`。
 
 ## 返回结果
 
