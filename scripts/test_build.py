@@ -72,8 +72,22 @@ class BundleTests(unittest.TestCase):
                     self.assertEqual(len(paragraphs), 4)
                     self.assertTrue(paragraphs[-1].endswith('[MOCKUP_URL](MOCKUP_URL)'))
                 else:
-                    self.assertIn('Check with the AI Mentor chatgpt: xxx', text)
                     self.assertIn('Prompts: {NEUTRAL_PROMPT}', text)
+
+    def test_copy_replacement_mentor_link(self):
+        build(self.root, self.out)
+        with ZipFile(self.out / 'comment-template.zip') as z:
+            text = z.read('comment-template/SKILL.md').decode()
+        self.assertEqual(text.count('Check with the AI Mentor chatgpt:'), 1)
+        pair = text.split('### Copy-replacement comment', 1)[1].split('### ', 1)[0]
+        url = 'https://s.utui.cc/u/example'
+        for mentor in (f'[{url}]({url})', 'xxx'):
+            with self.subTest(mentor=mentor):
+                rendered = pair.strip().format(ORIGINAL_TEXT='Filter', NEW_TEXT='Filters',
+                                               REASON='Review', AI_MENTOR_URL=mentor)
+                self.assertEqual(rendered.splitlines()[-2:], [
+                    'Before: XXX<br>', 'Check with the AI Mentor chatgpt: ' + mentor])
+                self.assertNotIn('After:', rendered)
 
     def test_no_mockup_sync(self):
         build(self.root, self.out)

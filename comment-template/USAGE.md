@@ -8,7 +8,7 @@
 
 上传、改图和生成 Mockup 前，先用 macOS 14+ 的 Vision 在本机检测人脸，再检查头像、侧脸和多人照片。有人脸时只用遮挡后的副本作为后续原图，无人脸时沿用原文件。原文件不会被覆盖。成图也会检查。无法确认遮挡效果时暂停相关图片操作。
 
-只有实际生成 After、Mockup 或上传图片时才会查找共享的 `mockup-generator`。已安装时直接读取本机版本，不访问 Git，也不会自动升级。未安装时，首次使用会从 `Mad11x/CodeXSkill` 的 main 分支安装到 `~/.agents/skills/mockup-generator`，需要 Python 3.9+、Git、网络和仓库读取权限。纯文本和查询任务不检查图片依赖。出图需要内置图像生成工具，团队上传需要 macOS 14+ 和 Swift 命令行工具。
+只有实际生成 After、Mockup 或上传图片时才会查找共享的 `mockup-generator`。已安装时直接读取本机版本，不访问 Git，也不会自动升级。未安装时，首次使用会从 `Mad11x/CodeXSkill` 的 main 分支安装到 `~/.agents/skills/mockup-generator`，需要 Python 3.9+、Git、网络和仓库读取权限。明确要求只输出文字或仅查询时不检查图片依赖。出图需要内置图像生成工具，团队上传需要 macOS 14+ 和 Swift 命令行工具。
 
 - 输入“优化”或“建议”并附上界面截图或视频，按用户操作受到的影响从大到小查看改进建议。每次都综合检查界面设计、易用性、交互和文案。
 - 说“帮我创建一个 comment：删除按钮前应该增加确认弹窗”，会得到完整的英文评审评论和对应 Reason。
@@ -73,6 +73,12 @@ Reason: Without labels, users may need to open several similar-looking filters t
 - Reason 正文必须为英文，最多 120 个字符，包含空格和标点，不计固定的 `Reason: ` 标签。输出前检查，超限时改写并重新计数。
 - 原有模板格式保持不变。文案替换保留指定的原文和新文案，取消评论保留固定开头。
 
+## 文案替换的 ChatGPT 评审
+
+例如输入“替换文案，把 Filter 改成 Filters，这个按钮会打开多个筛选选项”。技能会通过浏览器打开 ChatGPT 网页，优先使用临时聊天，发送原文、新文案和必要的界面背景，请它用简短的英文说明建议及理由。不会把原始截图、其他聊天或个人资料随问题发给 ChatGPT。
+
+技能会截取真实提问和完整回答，即使 ChatGPT 不赞成改动也会保留原意。截图经本机检查后上传至团队图床 s.utui.cc。没有界面截图或只说“跳过 Mockup”时仍会获取评审。若已指定 AI Mentor 链接，则直接复用。说“跳过 AI Mentor”或“只输出文字”可跳过评审。说“不上传”时不会向图床上传。
+
 ## 要准备什么
 
 普通评论可以只提供文字。没有截图时不会自动沿用旧图，缺失的链接保留 XXX。以下风格规则适用于单独生成 Mockup 和评论配图。
@@ -96,7 +102,7 @@ Reason: Without labels, users may need to open several similar-looking filters t
 成功生成并上传后，用链接交付 Mockup。回复中不附图片、缩略图或本地路径。
 
 - 普通评论会按首段建议直接修改原图，保留无关内容，核对后上传一张效果图。在 Before 后空一行，用 `After: ` 加完整可点击地址，再列出两个独立的 Mockup 网址。只跳过 Mockup 时仍会生成 After。没有原图或明确跳过改图、上传时，缺失地址用 XXX。
-- 文案替换在 Before 的下一行默认显示 `Check with the AI Mentor chatgpt: xxx`，保留两个 Mockup 网址。只有你单独指定 AI Mentor 网址时才会替换 xxx。
+- 文案替换在 Before 的下一行显示 `Check with the AI Mentor chatgpt:` 和可点击的评审截图网址，保留两个 Mockup 字段。没有可用评审链接时保留小写 `xxx`。如果浏览器不可用，或登录、截图、上传失败，会说明原因并保留已完成的链接。不会改用 API 回复、Codex 本地评审图或模拟截图。
 - 取消评论保留取消模板，填入一个 Mockup 网址。
 - 优化 / 建议默认输出中文编号列表，每条包含具体位置或视频时间、问题、影响和可执行的改进建议。文案问题同时列出原文和建议文案。每条建议下方展示对应的原图和优化效果对比。
 - Reject 只输出一行 `Reason: <英文不采纳理由>`，不生成 Mockup、不上传图片、不操作工单，也不提交拒绝。
