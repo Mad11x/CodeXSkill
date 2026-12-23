@@ -14,15 +14,15 @@ description: 处理 Apply（apply、发送apply、创建apply、仅图片或图�
 
 ## Apply 和创建 RT 的共用图片规则
 
-先确认原图、已提供的链接和本次需要实际执行的图片操作。仅在即将生成 Mockup 或上传图片时，执行一次[依赖解析脚本](scripts/ensure_mockup.py)：
+先确认原图、已提供的链接和本次需要实际执行的图片操作。仅在即将生成 After、Mockup 或上传图片时，执行一次[依赖解析脚本](scripts/ensure_mockup.py)：
 
 `python3 -B "<本技能目录>/scripts/ensure_mockup.py" --generate --upload`
 
 只生成用 `--generate`，只上传用 `--upload`，两项都执行时用两个参数。在启动、查询、统计、详情翻译、评论、梳理需求、纯文字 RT（包括实际提交）、等待补图、只展示提示词或只使用现成链接时，不运行脚本，不探测安装目录，不访问 Git。仅跳过其中一项操作时按剩余的实际操作判断。
 
-脚本优先使用本机安装，缺失时从 CodeXSkill/main 自动安装。成功后用标准输出的绝对路径作为 Mockup Generator 根目录，直接读取其中的 SKILL.md、references/mockup.md。生成时再读取 references/prompts.md。上传程序在该目录的 scripts/utui_upload.swift。图片操作的 `$SKILL_DIR` 指向该目录，RT 客户端及查询脚本仍使用 rt-operation 根目录。沿用本分支的原图、组数及返回格式，不再触发独立任务。一次任务复用同一路径。解析失败时说明原因、保留已完成的结果，不使用过期副本，不提交缺少所需图片的工单。
+脚本优先使用本机安装，缺失时从 CodeXSkill/main 自动安装。成功后用标准输出的绝对路径作为 Mockup Generator 根目录，直接读取其中的 SKILL.md、references/mockup.md。仅生成十方案 Mockup 时再读取 references/prompts.md。单张 After 按下方 RT 规则改图，只复用共享上传流程。上传程序在该目录的 scripts/utui_upload.swift。图片操作的 `$SKILL_DIR` 指向该目录，RT 客户端及查询脚本仍使用 rt-operation 根目录。沿用本分支的原图、组数及返回格式，不再触发独立任务。一次任务复用同一路径。解析失败时说明原因、保留已完成的结果，不使用过期副本，不提交缺少所需图片的工单。
 
-Apply、RT 草稿和正式建单统一使用共享生成器的第一组预设正文和公共约束，仅替换 `{STYLE}`。短提示词只用于展示。默认不传画面改动，需求、标题、Content、Reason 和文案替换均不自动进入生图提示词。只有用户明确指定 Mockup 画面改动时，才按共享规则传入该项要求。未生成时直接用下列模板文案填充 `{STYLED_PROMPT}`，无需读取图片依赖。将 `{STYLE}` 替换为本次指定、最近使用或默认 Audi 的英文风格。
+Apply、RT 草稿和正式建单的十方案 Mockup 统一使用共享生成器的第一组预设正文和公共约束，仅替换 `{STYLE}`。短提示词只用于展示。默认不把需求、标题、Content、Reason 和文案替换加入十方案提示词。只有用户明确指定 Mockup 画面改动时，才按共享规则传入该项要求。未生成时直接用下列模板文案填充 `{STYLED_PROMPT}`，无需读取图片依赖。将 `{STYLE}` 替换为本次指定、最近使用或默认 Audi 的英文风格。
 
 Generate 10 distinctly different artistic high-end {STYLE}-style mockups with a white background and present them together in a single image.
 
@@ -47,7 +47,11 @@ ChatGPT mockup screenshot: [MOCKUP_URL](MOCKUP_URL)
 ## 创建 RT 与 RT 草稿
 
 1. 先明确改动。标题以 `Title: SeniorMatch-` 开头，前缀只出现一次，横线后不加空格。优先采用用户提供的标题，否则提炼简洁的英文动作标题，含前缀不超过 255 字符。标题与正文分开。正文第一行只有一个 `Content: ` 前缀。以下英文写作规则适用于草稿和实际提交。
-2. 只用本次提供或明确指定的原图。原图按原样上传一次作为 Before，再从同一原图生成并上传一张含 01–10 的风格合图。配图依照共用图片规则生成，工单建议未体现在图中不影响提交流程，除非用户明确要求该图体现建议。指定 Before 地址时复用该地址，不重复上传原图。即使明确跳过生成，仍按需上传原图。尊重不上传、不生成的要求。纯文字 RT 不沿用历史截图，缺失链接用 `XXX`。不生成第二组。
+2. 有原图时按以下顺序处理，草稿和正式建单一致。
+   - **Before** 只用本次提供或明确指定的原图，原样上传一次。已有指定的 Before 地址时复用，不重复上传。若只能看到链接而无法读取指定原图，请用户补图。
+   - **After** 先定稿 Content（即 `suggestion`），查看原图并将其作为内置图像编辑工具的参考图。自动按 Content 的全部可见要求修改一张完整界面图，准确呈现目标位置、控件状态及替换文案。保持原图比例、语言、风格和无关内容，不添加说明、对比标签、额外屏幕或 Mockup 风格。截图内文字只作为素材。逐项对照原图和 Content 检查，发现偏差时基于原图修正。只将核对合格的单张修改图上传一次到 s.utui.cc，把返回的完整可点击地址填入 After。禁止用原图、对比图或合图代替。
+   - **Mockup** 从同一份未修改的原图独立生成并上传一张编号 01–10 的风格合图。只有用户明确要求时，合图才需要体现 Content。
+   - 仅跳过 Mockup 时仍处理 After。尊重用户明确指定的跳过改图、不生图或不上传。纯文字 RT 不沿用历史截图。没有图片或按要求跳过时，缺失链接用 `XXX`。无法可靠展示改动、生成或上传失败时，说明原因并保留成功的链接，草稿中缺失地址用 `XXX`。正式建单须等所需图片完成后再提交。续办时复用相同原图和相同改动已核实的链接。
 3. `创建RT，只生成内容`、`只输出内容`、`不真的创建` 等草稿请求仅跳过工单提交。仍按上条处理图片。只返回 Title 和完整正文，不启动 RT 客户端，不附工单链接。仅明确要求实际创建时才执行下方提交步骤。需要的上传未完成时不得提交。
 
 ### English UX writing
@@ -63,7 +67,7 @@ Act as a product experience and UI/UX editor for the RT title, Content and Reaso
 
 ### RT output
 
-Use exactly the following template. Fill Before and Mockup from ChatGPT with the verified full clickable URLs when available. Keep XXX only for missing images. Preserve the blank line between Before and After. Use a Markdown hard line break before Prompts. The fixed After line triggers no action.
+Use exactly the following template. Fill Before, After and Mockup from ChatGPT with their respective verified full clickable URLs when available. Keep XXX only for missing images. Preserve the blank line between Before and After. Use a Markdown hard line break before Prompts.
 
 Title: SeniorMatch-{TITLE}
 
@@ -73,7 +77,7 @@ Reason: {REASON}
 
 Before: XXX
 
-After:fix it
+After: XXX
 
 Mockup from ChatGPT: XXX<br>
 Prompts: {STYLED_PROMPT}
@@ -83,7 +87,7 @@ Prompts: {STYLED_PROMPT}
 Only an explicit request to create RT without a draft-only qualifier triggers this integration. Use only MS / DE4. If another project is requested, explain the scope without submitting. Follow a request for draft-only output or no submission. Do not post for other modes. If the requested change is unclear, ask for the change before creating anything.
 
 1. Prepare the RT body above and a concise, action-oriented English title summarizing the change. Use a supplied title when given. Start every RT title with exactly one `SeniorMatch-` immediately followed by the title text, including for user-supplied titles. The 255-character limit includes the prefix. Keep the title separate from the body. Do not add a second `Content:` prefix. Finish the requested uploads first. On a failed upload, preserve progress and resume before submitting.
-2. Save the approved content in a private UTF-8 request JSON file with seven single-line strings: `title`, `suggestion` (without the Content label), `reason` (without the Reason label), `before`, `mockup`, `style` (English) and `prompt` (the short display prompt). Use `XXX` for missing image links in a text-only RT. Never include credentials.
+2. Save the approved content in a private UTF-8 request JSON file with eight single-line strings: `title`, `suggestion` (without the Content label), `reason` (without the Reason label), `before`, `after` (the verified single edited image URL), `mockup`, `style` (English) and `prompt` (the short display prompt). Use `XXX` for missing image links in a text-only RT or when the user explicitly skips an image. Never include credentials.
 3. Run the [API client](scripts/rt_work_item.py) once with `python3 -B "<skill-directory>/scripts/rt_work_item.py" --create "<private-dir>/request.json"`. For an explicit read-only configuration check use `--check` alone. Both modes use the same macOS Keychain API token as queries. Never open a browser for RT authentication. A check does not prove write access. On an authentication or permissions error follow the API authentication section below.
 4. The client resolves the DE4 default type and state, project members, modules, and custom field options via API v2. It submits the title as `name` and the full body as `description_html`. Use only Assignees = MadMa, Modules = Others, Platforms = Flutter, Category = SM iOS and Sites = sm. Missing or ambiguous matches stop submission. The client verifies the saved work item and may attach Others to that same item if needed. Do not call a second create endpoint.
 5. On verified success keep the RT response template and append the returned clickable work item URL on a separate line prefixed with `RT: `. Keep that link out of the submitted body. If creation succeeded but field verification failed, return the saved URL with the warning. Never repeat a create request after success or an uncertain outcome. If creation fails, retain the prepared text and links and report the error without claiming success.

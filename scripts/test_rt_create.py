@@ -17,7 +17,8 @@ class TestRT(unittest.TestCase):
         self.key = "offline-test"
         self.module, self.assignee, self.item = (str(uuid4()) for _ in range(3))
         self.data = dict(title="SeniorMatch-SeniorMatch-Test", suggestion="Content: A < B",
-                         reason="Make controls easier to find.", before="XXX",
+                         reason="Make controls easier to find.", before="https://s.utui.cc/u/original",
+                         after="https://s.utui.cc/u/edited?a=1&b=2",
                          mockup="https://s.utui.cc/u/test?a=1&b=2", style="Audi")
         self.payload = dict(rt.render(self.data), module_ids=[self.module], assignee_ids=[self.assignee],
                             custom_fields={"p":["flutter"],"c":"ios","s":["sm"]}, state_id="state", type_id="kind")
@@ -45,11 +46,26 @@ class TestRT(unittest.TestCase):
         self.assertEqual(self.payload['name'], "SeniorMatch-Test")
         html = self.payload["description_html"]
         self.assertIn("<p>Content: A &lt; B</p>", html)
-        self.assertIn("Before: XXX</p><p>After:fix it", html)
-        self.assertIn("a=1&amp;b=2", html)
+        self.assertIn('Before: <a href="https://s.utui.cc/u/original">', html)
+        edited = "https://s.utui.cc/u/edited?a=1&amp;b=2"
+        self.assertIn(f'</p><p>After: <a href="{edited}">{edited}</a></p><p>Mockup from ChatGPT: ', html)
+        self.assertIn('href="https://s.utui.cc/u/test?a=1&amp;b=2"', html)
         for change in (dict(reason="x"*121), dict(before="javascript:alert(1)"), dict(title="x"*244)):
             with self.assertRaises(rt.RTError):
                 rt.render(dict(self.data, **change))
+
+    def test_text_only_and_opt_out(self):
+        data = dict(self.data, before="XXX", after="XXX", mockup="XXX")
+        for request in (data, {k:v for k,v in data.items() if k != "after"}):
+            self.assertIn("<p>Before: XXX</p><p>After: XXX</p>", rt.render(request)["description_html"])
+        self.assertIn("<p>After: XXX</p>", rt.render(dict(self.data, after="XXX"))["description_html"])
+
+    def test_after_must_be_a_separate_image(self):
+        for after in (self.data["before"], self.data["mockup"], "/tmp/edited.png", "javascript:alert(1)", ""):
+            with self.subTest(after=after), self.assertRaises(rt.RTError):
+                rt.render(dict(self.data, after=after))
+        with self.assertRaises(rt.RTError):
+            rt.render({k:v for k,v in self.data.items() if k != "after"})
 
     def test_create_and_verify(self):
         verified = dict(self.saved, custom_fields={k: {"value": v} for k,v in self.payload["custom_fields"].items()})

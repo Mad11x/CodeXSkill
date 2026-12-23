@@ -1,8 +1,8 @@
 # RT-operation 使用说明
 
-只有实际生成 Mockup 或上传图片时才会查找共享的 `mockup-generator`。已安装时直接读取本机版本，不访问 Git，也不会自动升级。未安装时，首次使用会从 `Mad11x/CodeXSkill` 的 main 分支安装到 `~/.agents/skills/mockup-generator`，需要 Python 3.9+、Git、网络和仓库读取权限。纯文本和查询任务不检查图片依赖。出图需要内置图像生成工具，团队上传需要 macOS 14+ 和 Swift 命令行工具。创建 RT 和查询统一使用 Python 3.9+ 与 macOS 钥匙串里的同一个 API Token。
+只有实际生成 After、Mockup 或上传图片时才会查找共享的 `mockup-generator`。已安装时直接读取本机版本，不访问 Git，也不会自动升级。未安装时，首次使用会从 `Mad11x/CodeXSkill` 的 main 分支安装到 `~/.agents/skills/mockup-generator`，需要 Python 3.9+、Git、网络和仓库读取权限。纯文本和查询任务不检查图片依赖。出图需要内置图像生成工具，团队上传需要 macOS 14+ 和 Swift 命令行工具。创建 RT 和查询统一使用 Python 3.9+ 与 macOS 钥匙串里的同一个 API Token。
 
-Apply 和 RT 配图默认只使用预设提示词和公共约束，仅替换风格。创建 RT 时，修改要求只写进工单。要同时修改配图，可另写“Mockup 里也把编辑按钮移到标题右侧”。
+RT 的 After 自动按 Content 在原图上改图。Apply 和 RT 的十方案 Mockup 仍独立使用原图和预设提示词，默认仅替换风格。要同时修改十方案合图，可另写“Mockup 里也把编辑按钮移到标题右侧”。
 
 ## Apply
 
@@ -12,7 +12,7 @@ Apply 和 RT 配图默认只使用预设提示词和公共约束，仅替换风�
 
 ## 创建 RT 工单
 
-说“创建 RT，只生成内容”或“创建 RT，不真的创建”时，只跳过向 RT 提交工单这一步。提供截图时，仍会上传原图，生成并上传一张带风格的 Mockup，返回带前缀的 Title 和含两个图片链接的完整正文。明确要求不上传或不生图时按当次要求执行。
+说“创建 RT，只生成内容”或“创建 RT，不真的创建”时，只跳过向 RT 提交工单这一步。有截图时，草稿和正式工单默认都包含三个可点击的图片地址。Before 是原图，After 是按 Content 修改并核对后上传的单张效果图，Mockup 是从原图另行生成的十方案风格合图。只跳过 Mockup 时仍处理 After。明确要求不上传或不生图时按当次要求执行。需要的图片生成或上传失败时保留成功的链接，暂不提交。
 
 明确要求创建 RT 时，技能通过 RT API v2 提交。标题优先使用你给出的 Title，否则用英文概括修改建议。所有 RT 标题统一以 `SeniorMatch-` 开头，前缀后不加空格，已有前缀时不会重复添加。正文从 `Content:` 开始，保留 Reason、Before、After 和一组 Mockup 链接及提示词。只有文字时，缺失的图片链接使用 XXX。
 

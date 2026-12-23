@@ -110,8 +110,13 @@ def render(data):
     prompt = field("prompt") if "prompt" in data else (
         "Generate 10 distinctly different artistic high-end " + field("style") +
         "-style mockups with a white background and present them together in a single image.")
-    lines = ["Content: " + escape(suggestion), "Reason: " + escape(reason), "Before: " + link("before"),
-             "After:fix it", "Mockup from ChatGPT: " + link("mockup") + "<br>Prompts: " + escape(prompt)]
+    before, mockup = link("before"), link("mockup")
+    # Older text-only requests have no image fields beyond the two placeholders.
+    after = "XXX" if "after" not in data and before == mockup == "XXX" else link("after")
+    if after != "XXX" and after in (before, mockup):
+        raise RTError("After must link to the edited screenshot")
+    lines = ["Content: " + escape(suggestion), "Reason: " + escape(reason), "Before: " + before,
+             "After: " + after, "Mockup from ChatGPT: " + mockup + "<br>Prompts: " + escape(prompt)]
     return {"name": "SeniorMatch-" + title, "description_html": "".join("<p>" + s + "</p>" for s in lines)}
 
 

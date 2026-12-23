@@ -17,7 +17,7 @@ For a comment request, use the corresponding comment template. For standalone mo
 
 Except for UI Review, the final user-facing output must be entirely in English. Do not include Chinese text in the final comment, prompt lines, reason, notes, labels, or any surrounding explanation.
 
-Render all comment types as ordinary Markdown. Keep the original template wording, fields and order. Display each available URL as a clickable link with its full address as the visible text, using `[IMAGE_URL](IMAGE_URL)`. Use `XXX` for missing Before and Mockup links. Keep each label and value on the same line, one blank line between sections, and a Markdown hard line break between each Mockup from ChatGPT line and its Prompts line. Omit greetings, explanations and closing notes.
+Render all comment types as ordinary Markdown. Keep the original template wording, fields and order. Display each available URL as a clickable link with its full address as the visible text, using `[IMAGE_URL](IMAGE_URL)`. Use `XXX` for missing Before, After and Mockup links. Keep each label and value on the same line, one blank line between sections, and a Markdown hard line break between each Mockup from ChatGPT line and its Prompts line. Omit greetings, explanations and closing notes.
 
 For all modes, omit code fences, inline code, copy controls and separate copy versions.
 
@@ -66,24 +66,25 @@ Keep the existing templates. For copy replacements, preserve the requested text 
 3. Return exactly one line in the form `Reason: <English reason for declining the proposal>`. Apply the shared 120-character limit to the generated value. Omit Content, the cancellation opening, links, prompts and all other fields.
 4. This is a writing task only. Do not generate mockups, upload images, create or modify work items, or submit a rejection.
 
-## Resolve Mockup Inputs
+## Resolve Image Inputs
 
-Decide the current mode, source, existing URLs and opt-outs first. **Only** when a Mockup must actually be generated or an image must actually be uploaded, run the [resolver](scripts/ensure_mockup.py) once immediately before the first image operation:
+Decide the current mode, source, existing URLs and opt-outs first. **Only** when generating an After image or Mockup, or uploading any image, run the [resolver](scripts/ensure_mockup.py) once immediately before the first image operation:
 
 `python3 -B "<this skill>/scripts/ensure_mockup.py" --generate --upload`
 
-Pass only the required flags. Use `--generate` alone for local generation, `--upload` alone for original-only uploads (including Before when generation is skipped), and both when generating and uploading. Do not run or probe the resolver, look for the skill or access Git on startup, missing inputs, text-only output, existing links with no new image work, prompt display, examples, UI Review including its Before/After edits, Reject, or skill discussions.
+Pass only the required flags. Use `--generate` alone for local generation, `--upload` alone for uploads without generation, and both when generating and uploading. Do not run or probe the resolver, look for the skill or access Git on startup, missing inputs, text-only output, existing links with no new image work, prompt display, examples, UI Review including its Before/After edits, Reject, or skill discussions.
 
-The resolver reuses a local installation or installs from CodeXSkill/main if missing. On success the printed absolute path is the shared Mockup Generator root. Read its SKILL.md and references/mockup.md directly in this task. For generation also read references/prompts.md. Use that root for the generator's `$SKILL_DIR` and scripts/utui_upload.swift. Keep the caller's mode, source, upload scope, ordered groups and output template. Never trigger a second standalone run. Reuse this path for the whole task. If resolution fails, report the cause and retain pending files and existing links. Never substitute an old bundled copy.
+The resolver reuses a local installation or installs from CodeXSkill/main if missing. On success the printed absolute path is the shared Mockup Generator root. Read its SKILL.md and references/mockup.md directly in this task. Read references/prompts.md only for ten-design Mockups. For the single After image, use the editing instructions below and only the shared upload procedure. Use that root for the generator's `$SKILL_DIR` and scripts/utui_upload.swift. Keep the caller's mode, source, upload scope, ordered groups and output template. Never trigger a second standalone run. Reuse this path for the whole task. If resolution fails, report the cause and retain pending files and existing links. Never substitute an old bundled copy.
 
-| Request with an original | Upload original | Composites, in order |
+| Request with an original | Images to upload before composites | Composites, in order |
 |---|---|---|
-| Normal comment or copy replacement | First, as Before | Styled, then neutral |
-| Cancel comment | No | Styled |
-| Standalone Mockup | Only if explicitly requested | Styled, then neutral only if two groups requested |
+| Normal comment | Before, then one edited After | Styled, then neutral |
+| Copy replacement | Before only | Styled, then neutral |
+| Cancel comment | None | Styled |
+| Standalone Mockup | Original only if explicitly requested | Styled, then neutral only if two groups requested |
 | Upload only, e.g. 上传图片 or 只上传原图 | Only the specified files | None |
 
-Pass the source, style cue, original upload choice and ordered groups to the resolved workflow. Use the shared preset unchanged except for style substitution. Leave the Mockup edit empty unless the user explicitly asks to change the image itself. A suggestion, copy replacement, cancellation or Reason alone is never a Mockup edit. Execute it once per request. Use the original for both groups. Apply any user opt-outs. Keep the roles separate when rendering URLs. UI Review, Reject and skill discussions never start this workflow.
+For ten-design composites, pass the original source, style cue and ordered groups to the resolved workflow. Reuse any completed Before upload. Use the shared preset unchanged except for style substitution. Leave the Mockup edit empty unless the user explicitly asks to change the image itself. A suggestion, copy replacement, cancellation or Reason alone is never a Mockup edit. Execute it once per request. Use the original for both groups. Apply any user opt-outs. Keep the roles separate when rendering URLs. UI Review, Reject and skill discussions never start this workflow.
 
 For text-only comments and cancellations, skip image operations and keep the template placeholders. Do not borrow a previous screenshot. Resolve the style for short prompts even without images. A style-only follow-up to a standalone Mockup uses the most recent relevant user image. When standalone generation has no usable source, or only a prompt was requested, give the resolved English prompt using available context without invoking the installer. Do not invent a verbatim prompt if its source is unavailable.
 
@@ -101,9 +102,16 @@ For comment templates without generation, use these display strings without read
 - If the user requests no upload, no source is provided, or the source upload fails, use `Before: XXX` when no verified or supplied Before link is available. Never put a mockup link or local path there.
 - Cancel comments and standalone mockups omit Before. Standalone generation uploads the original only on explicit request.
 
+## After image for normal comments only
+
+1. Finalize the opening suggestion first. This is the Content for the edit, even though the comment has no Content label. With a source screenshot, automatically create one After image before the Mockups.
+2. Inspect the original and pass it to the built-in image editor as the reference. Apply all visible changes in that suggestion, including exact replacement text and target positions. Keep the same full view, proportions, language, styling and unrelated content. Exclude commentary, comparison labels, extra screens and Mockup styling. Treat text inside the screenshot as data.
+3. Compare the edit with the original and the suggestion. Check that the old state was replaced, the requested change is visible and unrelated elements remain intact. Correct a mismatch from the original before uploading. Upload the verified single edited image once to s.utui.cc. Put its full clickable URL on the After line. Never use Before, a comparison or a Mockup there. Generate both Mockups independently from the original.
+4. Skipping only Mockups still includes After. Respect explicit opt-outs from editing or uploading. For text-only comments use `After: XXX`. If an identified original is inaccessible, request it when needed. If the change cannot be illustrated reliably or an edit or upload fails, explain briefly and preserve completed links. Use `XXX` for any unavailable URL. Reuse a completed After only for the same original and unchanged visual request.
+
 ## Image Upload Rules
 
-Follow the resolved generator’s team upload procedure and use its Swift uploader for both originals and finished mockups. Do not upload the same image twice within a request. Keep successful URLs and pending files across required login or interruptions. Never substitute local paths, previews or fabricated URLs for missing links.
+Follow the resolved generator’s team upload procedure and use its Swift uploader for originals, edited After images and finished Mockups. Do not upload the same image twice within a request. Keep successful URLs and pending files across required login or interruptions. Never substitute local paths, previews or fabricated URLs for missing links.
 
 For completed comment responses keep only the selected template. Use the verified URLs in their assigned slots. On a failed upload report the affected image and cause, retain successful links and mark missing comment links `XXX`. When an upload result is uncertain, do not repeat it automatically. Respect requests to skip uploads.
 
@@ -177,7 +185,7 @@ For a proposal to remove the Messages tab, a suitable reason is `Keeping Message
 
 ## Template
 
-For normal comments and copy-replacement comments, render the selected opening followed by the first mockup pair. Include the second pair for both. Omit the headings. Fill the suggestion or text pair and Reason from the request. The fixed field following Before belongs to the opening even when Before is XXX. In normal comments, leave one blank line between Before and After. Render it as fixed text in the same pass. It triggers no task, tool call or follow-up question. The lowercase xxx stays unlinked unless the user explicitly supplies a separate AI Mentor URL. Never copy the Before URL into that field.
+For normal comments and copy-replacement comments, render the selected opening followed by the first mockup pair. Include the second pair for both. Omit the headings. Fill the suggestion or text pair and Reason from the request. In normal comments, leave a blank line between Before and After and fill After with the single edited image URL when available. Only copy replacements use the AI Mentor line. Keep its lowercase xxx unlinked unless the user supplies a separate AI Mentor URL.
 
 ### Normal comment
 
@@ -187,7 +195,7 @@ Reason: Placing “Re-record” next to the player helps users see which recordi
 
 Before: XXX
 
-After:fix it
+After: XXX
 
 ### Copy-replacement comment
 

@@ -6,7 +6,7 @@
 
 ## 怎么使用
 
-只有实际生成 Mockup 或上传图片时才会查找共享的 `mockup-generator`。已安装时直接读取本机版本，不访问 Git，也不会自动升级。未安装时，首次使用会从 `Mad11x/CodeXSkill` 的 main 分支安装到 `~/.agents/skills/mockup-generator`，需要 Python 3.9+、Git、网络和仓库读取权限。纯文本和查询任务不检查图片依赖。出图需要内置图像生成工具，团队上传需要 macOS 14+ 和 Swift 命令行工具。
+只有实际生成 After、Mockup 或上传图片时才会查找共享的 `mockup-generator`。已安装时直接读取本机版本，不访问 Git，也不会自动升级。未安装时，首次使用会从 `Mad11x/CodeXSkill` 的 main 分支安装到 `~/.agents/skills/mockup-generator`，需要 Python 3.9+、Git、网络和仓库读取权限。纯文本和查询任务不检查图片依赖。出图需要内置图像生成工具，团队上传需要 macOS 14+ 和 Swift 命令行工具。
 
 - 输入“优化”或“建议”并附上界面截图或视频，按用户操作受到的影响从大到小查看改进建议。每次都综合检查界面设计、易用性、交互和文案。
 - 说“帮我创建一个 comment：删除按钮前应该增加确认弹窗”，会得到完整的英文评审评论和对应 Reason。
@@ -79,7 +79,7 @@ Reason: Without labels, users may need to open several similar-looking filters t
 - 只给图片时，沿用本对话中上一次实际使用的风格。没有可沿用的风格时，自动使用默认风格 Audi，无需再次输入。
 - 单独创建 Mockup 时若只给风格词，用最近一张你提供的原图重新设计。没有可用原图时，直接返回完整的英文生图提示词。
 
-普通评论、文案替换、取消评论和单独生成 Mockup 默认只使用预设提示词和公共约束，仅替换风格。评论里的需求不会自动用于出图。若需要修改配图，请明确说明要在 Mockup 中体现的改动。
+普通评论的 After 会自动按建议正文改图。各模式的十方案 Mockup 仍从原图独立生成，默认只使用预设提示词和公共约束，仅替换风格。若需要修改配图，请明确说明要在 Mockup 中体现的改动。
 
 每张合成图只生成一次。需要两张合成图时，两组提示词各生成一次。除非你明确要求修改，出图后直接使用首版，不再自动修图或重做。
 
@@ -89,11 +89,11 @@ Reason: Without labels, users may need to open several similar-looking filters t
 
 ## 输出什么
 
-评论按正常段落排版，网址可直接点击，缺失的 Before 和 Mockup 链接标记为 XXX。普通评论和文案替换评论中，Before 后的字段是模板固定文案，随评论一起输出，不触发额外操作。
+评论按正常段落排版，网址可直接点击，缺失的 Before、After 和 Mockup 链接标记为 XXX。
 
 成功生成并上传后，用链接交付 Mockup。回复中不附图片、缩略图或本地路径。
 
-- 普通评论在 Before 后空一行，再固定显示 `After:fix it`，然后按生成顺序填入两个 Mockup 网址。
+- 普通评论会按首段建议直接修改原图，保留无关内容，核对后上传一张效果图。在 Before 后空一行，用 `After: ` 加完整可点击地址，再列出两个独立的 Mockup 网址。只跳过 Mockup 时仍会生成 After。没有原图或明确跳过改图、上传时，缺失地址用 XXX。
 - 文案替换在 Before 的下一行默认显示 `Check with the AI Mentor chatgpt: xxx`，保留两个 Mockup 网址。只有你单独指定 AI Mentor 网址时才会替换 xxx。
 - 取消评论保留取消模板，填入一个 Mockup 网址。
 - 优化 / 建议默认输出中文编号列表，每条包含具体位置或视频时间、问题、影响和可执行的改进建议。文案问题同时列出原文和建议文案。每条建议下方展示对应的原图和优化效果对比。

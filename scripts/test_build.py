@@ -62,7 +62,7 @@ class BundleTests(unittest.TestCase):
                     self.assertEqual(skill+'/scripts/'+name in z.namelist(), skill == 'rt-operation')
                 self.assertEqual(skill+'/scripts/review_compare.swift' in z.namelist(),
                                  skill == 'comment-template')
-                self.assertIn('After:fix it', text)
+                self.assertEqual(text.count('Before: XXX\n\nAfter: XXX'), 1)
                 self.assertIn('Prompts: {STYLED_PROMPT}', text)
                 if skill == 'rt-operation':
                     for obsolete in ('rt_work_item.js', 'rt_work_item.swift'):
