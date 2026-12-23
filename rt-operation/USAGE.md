@@ -24,7 +24,8 @@ RT 的 After 自动按 Content 在原图上改图。Apply 和 RT 的十方案 Mo
 | Platforms | Flutter |
 | Category | SM iOS |
 | Sites | sm |
-| 状态、优先级、类型 | DE4 当前默认值 |
+| 状态、类型 | DE4 当前默认值 |
+| 优先级 | 优先使用项目的 `default_priority`。缺失或为空时，DE4 使用 `yt_128_1`。只读检查中的 `priority_source` 标明来源。 |
 
 创建前会在 DE4 的可指派成员中匹配 MadMa。找不到唯一匹配时暂停提交。已有查询令牌时直接复用，无需登录 RT 网页。首次配置或令牌失效时，在技能目录的交互终端运行 `python3 -B scripts/todo.py --configure`，按提示隐藏输入令牌。遇到 403 时检查 DE4 及接口权限。使用 `python3 -B scripts/rt_work_item.py --check` 可只读检查配置，无法据此确认写入权限。图床登录独立处理。成功后回复末尾附上工单链接。若提交结果不确定，先在 DE4 核对，避免重复创建。只看示例、预览草稿或修改模板时不会提交工单。
 

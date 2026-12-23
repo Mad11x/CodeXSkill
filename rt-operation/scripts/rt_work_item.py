@@ -14,6 +14,7 @@ from todo import (BASE, HOST, PROJECT, PROJECT_ID, WORKSPACE, UUID_PATTERN, RTEr
                   active, get, pages, stored_key)
 
 ITEMS = BASE + "work-items/"
+DE4_FALLBACK_PRIORITY = "yt_128_1"
 FIELDS = (("Platforms", "Flutter"), ("Category", "SM iOS"), ("Sites", "sm"))
 ERRORS = (RTError, OSError, http.client.HTTPException, ValueError, KeyError, TypeError, AttributeError)
 
@@ -69,9 +70,10 @@ def resolve(key):
     module = named(pages(api, BASE + "modules/"), "name", "Others")
     payload = {"assignee_ids": [assignee["id"]], "module_ids": [module["id"]],
                "state_id": state["id"], "type_id": kind["id"], "custom_fields": custom}
-    priority = project.get("default_priority") or fields.get("priority", {}).get("default")
-    if priority or fields.get("priority", {}).get("required"):
-        payload["priority"] = priority or "none"
+    priority = project.get("default_priority")
+    if isinstance(priority, str):
+        priority = priority.strip()
+    payload["priority"] = priority or DE4_FALLBACK_PRIORITY
     missing = [k for k, v in fields.items() if v.get("required") and k not in payload
                and k not in ("name", "description_html") and v.get("default") is None]
     missing.extend(v["display_name"] for k, v in props.items()
@@ -79,7 +81,8 @@ def resolve(key):
     if missing:
         raise RTError("Missing required fields: " + ", ".join(missing))
     info = {"project": PROJECT, "assignee": assignee["display_name"], "module": module["name"],
-            "state": state["name"], "type": kind["name"], "priority": payload.get("priority"),
+            "state": state["name"], "type": kind["name"], "priority": payload["priority"],
+            "priority_source": "project" if priority else "DE4 fallback",
             **dict(FIELDS)}
     return payload, info
 

@@ -42,6 +42,40 @@ class TestRT(unittest.TestCase):
         self.conn.request.assert_not_called()
         self.assertIs(rt.stored_key, todo.stored_key)
 
+    def test_de4_priority_uses_project_or_fallback(self):
+        kind = str(uuid4())
+        project = {"id": rt.PROJECT_ID, "identifier": rt.PROJECT}
+        schema = {"type_id": kind, "custom_fields": {},
+                  "fields": {"priority": {"default": "type-default", "required": True}}}
+        rows = {
+            rt.BASE + "work-item-types/": [{"id": kind, "name": "Improvement", "is_default": True}],
+            rt.BASE + "states/": [{"id": str(uuid4()), "name": "Todo", "is_default": True}],
+            rt.BASE + "members/": [{"id": self.assignee, "display_name": "MadMa"}],
+            rt.BASE + "modules/": [{"id": self.module, "name": "Others"}],
+        }
+        for label, option in rt.FIELDS:
+            prop = str(uuid4())
+            schema["custom_fields"][prop] = {"id": prop, "type": "OPTION", "display_name": label,
+                                               "is_multi": label != "Category"}
+            rows[rt.BASE + "work-item-properties/" + prop + "/options/"] = [
+                {"id": str(uuid4()), "name": option}]
+
+        for config, expected, source in (
+            ({"default_priority": "project-default"}, "project-default", "project"),
+            ({}, "yt_128_1", "DE4 fallback"),
+            ({"default_priority": None}, "yt_128_1", "DE4 fallback"),
+            ({"default_priority": ""}, "yt_128_1", "DE4 fallback"),
+            ({"default_priority": "  "}, "yt_128_1", "DE4 fallback"),
+        ):
+            with self.subTest(config=config), \
+                 patch.object(rt, "get", side_effect=[dict(project, **config), schema]), \
+                 patch.object(rt, "pages", side_effect=lambda api, path: rows[path]):
+                payload, info = rt.resolve(self.key)
+                self.assertEqual(payload["priority"], expected)
+                self.assertEqual(info["priority"], expected)
+                self.assertEqual(info["priority_source"], source)
+        self.conn.request.assert_not_called()
+
     def test_render(self):
         self.assertEqual(self.payload['name'], "SeniorMatch-Test")
         html = self.payload["description_html"]
