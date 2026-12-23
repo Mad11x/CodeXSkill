@@ -1,6 +1,6 @@
 # Mockup prompts
 
-Use the first opening for the styled composite and the second for the optional brand-neutral composite. Append all shared design requirements to each opening. Add the current requested edit and screen-specific directions to every concept. Keep the display prompts separate from generation instructions.
+For each composite, pass the corresponding generation prompt body and the full Shared Design Requirements body verbatim, separated by a blank line. Use the first body for styled generation (replace every {STYLE} with the resolved English style) and the second for brand-neutral generation. Exclude headings, these instructions and short display prompts. Supply the original image separately as the reference. The default prompt ends at the last word and punctuation of Shared Design Requirements. An RT, Apply or Comment request alone never supplies image edits. Only when the user explicitly directs a change to the Mockup itself may you append the exact requested visual change once, separated by a blank line. Never add your own instructions, screen descriptions, or per-concept plans.
 
 ### First Mockup Generation Prompt
 

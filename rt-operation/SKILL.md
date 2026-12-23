@@ -22,7 +22,7 @@ description: 处理 Apply（apply、发送apply、创建apply、仅图片或图�
 
 脚本优先使用本机安装，缺失时从 CodeXSkill/main 自动安装。成功后用标准输出的绝对路径作为 Mockup Generator 根目录，直接读取其中的 SKILL.md、references/mockup.md。生成时再读取 references/prompts.md。上传程序在该目录的 scripts/utui_upload.swift。图片操作的 `$SKILL_DIR` 指向该目录，RT 客户端及查询脚本仍使用 rt-operation 根目录。沿用本分支的原图、组数及返回格式，不再触发独立任务。一次任务复用同一路径。解析失败时说明原因、保留已完成的结果，不使用过期副本，不提交缺少所需图片的工单。
 
-生成时使用第一组风格提示词和对应的短提示词。未生成时直接用下列模板文案填充 `{STYLED_PROMPT}`，无需读取图片依赖。将 `{STYLE}` 替换为本次指定、最近使用或默认 Audi 的英文风格。
+Apply、RT 草稿和正式建单统一使用共享生成器的第一组预设正文和公共约束，仅替换 `{STYLE}`。短提示词只用于展示。默认不传画面改动，需求、标题、Content、Reason 和文案替换均不自动进入生图提示词。只有用户明确指定 Mockup 画面改动时，才按共享规则传入该项要求。未生成时直接用下列模板文案填充 `{STYLED_PROMPT}`，无需读取图片依赖。将 `{STYLE}` 替换为本次指定、最近使用或默认 Audi 的英文风格。
 
 Generate 10 distinctly different artistic high-end {STYLE}-style mockups with a white background and present them together in a single image.
 
@@ -33,7 +33,7 @@ Generate 10 distinctly different artistic high-end {STYLE}-style mockups with a 
 Explicit and default Apply requests use the same workflow and response in chat. Resolve the style using the image rules above. The only uploads are the original screenshot and its one finished composite to the team image server. Do not send a message to a third party.
 
 1. Use the attached original screenshot or the specific original the user references. If none is attached, use the most recent relevant user-provided original in this conversation when unambiguous. If missing or ambiguous, ask for the screenshot or clarification and keep Apply mode pending. Never substitute an example URL or generated composite.
-2. First upload the unmodified original once using the resolved uploader. Save its verified `view_url` as `SCREENSHOT_URL`. Only after that succeeds, generate exactly one composite from the same original using the First Mockup Generation Prompt, the resolved English style and all Shared Design Requirements. Include any requested UI change. Verify all ten designs numbered 01–10. Upload this single composite and save its verified `view_url` as `MOCKUP_URL`. On failure follow the resolved upload procedure and resume at the unfinished step.
+2. First upload the unmodified original once using the resolved uploader. Save its verified `view_url` as `SCREENSHOT_URL`. Only after that succeeds, generate exactly one composite from the same original using the First Mockup Generation Prompt, the resolved English style and all Shared Design Requirements. Verify all ten designs numbered 01–10. Upload this single composite and save its verified `view_url` as `MOCKUP_URL`. On failure follow the resolved upload procedure and resume at the unfinished step.
 3. Return only the following four paragraphs, separated by one blank line. Use the opening sentence as fixed template text. Keep `xx` unless the user explicitly provides a release version for this Apply. Fill both parts of each link with the verified URL for its role. Use the actual English style in the short display prompt. For both explicit and image-only Apply, end the response at the closing parenthesis of the ChatGPT mockup screenshot link. Keep mockup inspection findings out of the four-paragraph template. Do not add a Note, a quality summary, extra headings or comment fields.
 
 Done on sm flutter test environment, to be applied to sm flutter product app in xx version.
@@ -47,7 +47,7 @@ ChatGPT mockup screenshot: [MOCKUP_URL](MOCKUP_URL)
 ## 创建 RT 与 RT 草稿
 
 1. 先明确改动。标题以 `Title: SeniorMatch-` 开头，前缀只出现一次，横线后不加空格。优先采用用户提供的标题，否则提炼简洁的英文动作标题，含前缀不超过 255 字符。标题与正文分开。正文第一行只有一个 `Content: ` 前缀。以下英文写作规则适用于草稿和实际提交。
-2. 只用本次提供或明确指定的原图。原图按原样上传一次作为 Before，再从同一原图生成并上传一张含 01–10 的风格合图。每个方案体现本次建议。指定 Before 地址时复用该地址，不重复上传原图。即使明确跳过生成，仍按需上传原图。尊重不上传、不生成的要求。纯文字 RT 不沿用历史截图，缺失链接用 `XXX`。不生成第二组。
+2. 只用本次提供或明确指定的原图。原图按原样上传一次作为 Before，再从同一原图生成并上传一张含 01–10 的风格合图。配图依照共用图片规则生成，工单建议未体现在图中不影响提交流程，除非用户明确要求该图体现建议。指定 Before 地址时复用该地址，不重复上传原图。即使明确跳过生成，仍按需上传原图。尊重不上传、不生成的要求。纯文字 RT 不沿用历史截图，缺失链接用 `XXX`。不生成第二组。
 3. `创建RT，只生成内容`、`只输出内容`、`不真的创建` 等草稿请求仅跳过工单提交。仍按上条处理图片。只返回 Title 和完整正文，不启动 RT 客户端，不附工单链接。仅明确要求实际创建时才执行下方提交步骤。需要的上传未完成时不得提交。
 
 ### English UX writing

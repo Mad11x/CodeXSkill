@@ -79,9 +79,11 @@ Reason: Without labels, users may need to open several similar-looking filters t
 - 只给图片时，沿用本对话中上一次实际使用的风格。没有可沿用的风格时，自动使用默认风格 Audi，无需再次输入。
 - 单独创建 Mockup 时若只给风格词，用最近一张你提供的原图重新设计。没有可用原图时，直接返回完整的英文生图提示词。
 
-所有模式都在出图前核对内容、布局、比例和编号，每张合成图只生成一次。需要两张合成图时，两组提示词各生成一次。除非你明确要求修改，出图后直接使用首版，不再自动修图或重做。
+普通评论、文案替换、取消评论和单独生成 Mockup 默认只使用预设提示词和公共约束，仅替换风格。评论里的需求不会自动用于出图。若需要修改配图，请明确说明要在 Mockup 中体现的改动。
 
-每张合成图包含 10 个方案，按从左到右、从上到下的顺序在界面外标注 01–10。使用白底，避免大面积黑色和风格品牌的标志、产品元素。每个界面约为 9:16，等比缩放并完整展示，必要时加宽画布和留白。方案应在视觉、布局、组件、信息层级和细节上有实质差异。除你指定的改动外，保留原始内容和全部功能。
+每张合成图只生成一次。需要两张合成图时，两组提示词各生成一次。除非你明确要求修改，出图后直接使用首版，不再自动修图或重做。
+
+每张合成图包含 10 个方案，按从左到右、从上到下的顺序在界面外标注 01–10。使用白底，避免大面积黑色和风格品牌的标志、产品元素。每个界面约为 9:16，等比缩放并完整展示，必要时加宽画布和留白。方案应在视觉、布局、组件、信息层级和细节上有实质差异。除你明确要求在 Mockup 中体现的改动外，保留原始内容和全部功能。
 
 创建普通评论或文案替换评论时，技能会将本次提供的原始截图按原样上传到团队图床，把返回的网址填入 Before。若已指定 Before 网址，则优先使用该网址，不重复上传。没有原图或可用链接时保留 XXX。
 
@@ -104,4 +106,4 @@ Reason: Without labels, users may need to open several similar-looking filters t
 
 ## 使用注意事项
 
-The generated review comment is designed for direct use in email and design-review tools. Check the Before link before sending, replace placeholder links when no team image link is available, and provide a clear screenshot when requesting mockups. The skill keeps the original interface color tone unless the request explicitly asks for a visual change. For reliable results, state whether the task is a normal suggestion, a copy replacement, a mockup-only request, a cancellation, a rejection reason, or a UI review. The skill translates style terms into English and reuses only the latest relevant style in this conversation.
+The generated review comment is designed for direct use in email and design-review tools. Check the Before link before sending, replace placeholder links when no team image link is available, and provide a clear screenshot when requesting mockups. The skill keeps the original interface color tone unless the user explicitly requests a change to the Mockup itself. For reliable results, state whether the task is a normal suggestion, a copy replacement, a mockup-only request, a cancellation, a rejection reason, or a UI review. The skill translates style terms into English and reuses only the latest relevant style in this conversation.

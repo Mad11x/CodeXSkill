@@ -79,11 +79,11 @@ The resolver reuses a local installation or installs from CodeXSkill/main if mis
 | Request with an original | Upload original | Composites, in order |
 |---|---|---|
 | Normal comment or copy replacement | First, as Before | Styled, then neutral |
-| Cancel comment | No | Styled, preserve the feature that should remain |
+| Cancel comment | No | Styled |
 | Standalone Mockup | Only if explicitly requested | Styled, then neutral only if two groups requested |
 | Upload only, e.g. 上传图片 or 只上传原图 | Only the specified files | None |
 
-Pass the source, current edit, style cue, original upload choice and ordered groups to the resolved workflow. Execute it once per request. Use the original for both groups. Apply any user opt-outs. Keep the roles separate when rendering URLs. UI Review, Reject and skill discussions never start this workflow.
+Pass the source, style cue, original upload choice and ordered groups to the resolved workflow. Use the shared preset unchanged except for style substitution. Leave the Mockup edit empty unless the user explicitly asks to change the image itself. A suggestion, copy replacement, cancellation or Reason alone is never a Mockup edit. Execute it once per request. Use the original for both groups. Apply any user opt-outs. Keep the roles separate when rendering URLs. UI Review, Reject and skill discussions never start this workflow.
 
 For text-only comments and cancellations, skip image operations and keep the template placeholders. Do not borrow a previous screenshot. Resolve the style for short prompts even without images. A style-only follow-up to a standalone Mockup uses the most recent relevant user image. When standalone generation has no usable source, or only a prompt was requested, give the resolved English prompt using available context without invoking the installer. Do not invent a verbatim prompt if its source is unavailable.
 
@@ -168,7 +168,7 @@ For cancel comments:
 - Do not include `Before:`.
 - Keep only one `Mockup from ChatGPT:` section and one `Prompts:` section.
 - Use only the first short display prompt, following the English style substitution rule for complete comments.
-- For a cancel comment with a screenshot, generate one composite with the resolved style and shared requirements. Apply the rejection rationale by preserving the feature that should remain.
+- For a cancel comment with a screenshot, generate one composite with the resolved style and shared requirements. Keep the cancellation rationale in the comment only.
 
 - Apply the Image Upload Rules to the single `Mockup from ChatGPT:` slot.
 - Use the same rendered Markdown and section spacing as other comments.
