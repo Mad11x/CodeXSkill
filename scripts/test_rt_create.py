@@ -84,9 +84,20 @@ class TestRT(unittest.TestCase):
         edited = "https://s.utui.cc/u/edited?a=1&amp;b=2"
         self.assertIn(f'</p><p>After: <a href="{edited}">{edited}</a></p><p>Mockup from ChatGPT: ', html)
         self.assertIn('href="https://s.utui.cc/u/test?a=1&amp;b=2"', html)
-        for change in (dict(reason="x"*121), dict(before="javascript:alert(1)"), dict(title="x"*244)):
+        for change in (dict(before="javascript:alert(1)"), dict(title="x"*244)):
             with self.assertRaises(rt.RTError):
                 rt.render(dict(self.data, **change))
+
+    def test_long_reason_is_preserved_and_escaped(self):
+        reason = ('Users looking for the U.S. Virgin Islands may start by typing "U.S." '
+                  'If the United States appears first, they may select the wrong dialing code.')
+        html = rt.render(dict(self.data, reason=reason))["description_html"]
+        self.assertIn("<p>Reason: " + reason.replace('"', "&quot;") + "</p>", html)
+
+    def test_reason_requires_one_unprefixed_line(self):
+        for reason in ("", "   ", "First line\nSecond line", "Reason: Already labeled", "reason : Duplicate"):
+            with self.subTest(reason=reason), self.assertRaises(rt.RTError):
+                rt.render(dict(self.data, reason=reason))
 
     def test_text_only_and_opt_out(self):
         data = dict(self.data, before="XXX", after="XXX", mockup="XXX")

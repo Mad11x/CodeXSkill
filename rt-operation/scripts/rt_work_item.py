@@ -108,8 +108,8 @@ def render(data):
     reason = field("reason")
     if not title or len("SeniorMatch-" + title) > 255 or not suggestion:
         raise RTError("Invalid RT title or suggestion")
-    if len(reason) > 120 or re.match(r"Reason\s*:", reason, re.I):
-        raise RTError("Use an unprefixed reason of at most 120 characters")
+    if re.match(r"Reason\s*:", reason, re.I):
+        raise RTError("Provide the reason without the Reason: prefix")
     prompt = field("prompt") if "prompt" in data else (
         "Generate 10 distinctly different artistic high-end " + field("style") +
         "-style mockups with a white background and present them together in a single image.")
