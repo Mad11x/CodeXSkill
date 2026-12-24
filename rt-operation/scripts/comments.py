@@ -40,11 +40,11 @@ def matches_status(row, content):
     return not has_status and bool(re.search(r"\bwriter\s+comment\b", content, re.IGNORECASE))
 
 
-def is_qc_or_cancel(content):
+def is_marker_or_cancel(content):
     text = " ".join(content.casefold().split())
     text = re.sub(r"^writer comment\s*[:：]\s*", "", text)
-    # Keep normal UI proposals that mention a Cancel button.
-    return bool(re.fullmatch(r"(?:qc|cancel(?:led|ed)?)[.!。！]?", text)
+    # Keep substantive comments that mention an API or a Cancel button.
+    return bool(re.fullmatch(r"(?:api|qc|cancel(?:led|ed)?)\s*[.!。！]?", text)
                 or re.search(r"\bcancel this comment\b", text))
 
 
@@ -60,10 +60,9 @@ def comments(api, ref):
             raise RTError("评论与所选 DE4 工单不匹配。")
         if row.get("deleted_at") or row.get("hidden_at") or row.get("is_hidden") or row.get("is_deleted"):
             continue
-        if row.get("project_workflow_changed"):
-            continue
+        # A real review or reply can also trigger a workflow change.
         content = visible_text(row.get("comment_html"), row.get("comment_stripped"))
-        if is_qc_or_cancel(content) or not matches_status(row, content):
+        if not content or is_marker_or_cancel(content) or not matches_status(row, content):
             continue
         actor = row.get("actor_id") or row.get("actor")
         if isinstance(actor, dict):

@@ -149,7 +149,7 @@ Only an explicit request to create RT without a draft-only qualifier triggers th
 
 保留两类可见评论和回复：自身带有有效 `Todo` 标记，或自身无状态且正文包含 `Writer comment`（忽略大小写和多余空白）。已有 Cancelled、Revised 等其他状态时，不能凭正文中的 Writer comment 入选。逐条读取 `comment_reactions[].text_label`，标签为空时解码 `reaction` 的 `text:` 值。完整匹配 Todo，忽略大小写。工单和父评论的状态不影响当前评论。
 
-排除 QC 工作流记录（`project_workflow_changed=true`）、单独的 QC 或取消标记，以及正文含 `Cancel this Comment` 的取消请求。保留正常提及 Cancel 按钮的产品建议。取消请求只排除该条，不根据先后顺序推断其他评论已取消。过滤后再计数、编号和翻译。
+评论或回复可能同时触发工作流变化。`project_workflow_changed=true` 不影响筛选，仍按该条内容和状态判断。即使标有 Todo，也排除空记录、单独的 API、QC 或取消标记，以及正文含 `Cancel this Comment` 的取消请求。识别单独标记时忽略大小写、首尾空白和 `Writer comment:` 前缀。保留正常提及 API 或 Cancel 按钮的产品建议。取消请求只排除该条，不根据先后顺序推断其他评论已取消。过滤后再计数、编号和翻译。
 
 “获取 RT 的 comment”“RT comments 361316”“查看 DE4-361316 的评论”“看看这条的回复”等触发只读评论查询。沿用详情分支的编号与链接规则，纯数字自动补 `DE4-`。紧接明确的单条工单时可沿用该工单。目标不明确时只问编号或链接。创建或取消 comment、讨论规则、修改 Skill 均不触发此查询。
 
