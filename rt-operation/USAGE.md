@@ -16,7 +16,8 @@ After 展示要求的改动。Mockup 默认从原图独立生成，如需同步�
 ## 环境与认证
 
 - 使用 Python 3.9+。首次配置、更换令牌或遇到 401 时，在终端进入技能目录，运行 `python3 -B scripts/todo.py --configure`，按提示隐藏输入。查询与建单共用 macOS 钥匙串 `cc.utui.rt.rt-operation`。403 时检查接口和 DE4 权限。
-- 需要图片时使用 macOS 14+、Vision、Swift 命令行工具和内置图像生成工具。先在本机为人脸打码，图床单独认证。优先复用本机 `mockup-generator`，缺失时需 Git、网络和仓库读取权限，从 `Mad11x/CodeXSkill` 的 main 分支安装到 `~/.agents/skills/mockup-generator`。
+- 普通改图使用内置图像工具。仅对 Mockup 的原图、合图和待上传图片在本机检测人脸并打码，需 macOS 14+、Vision 和 Swift 命令行工具。仅生成本地 After 时跳过检测。图床单独认证。
+- 生成 Mockup 或上传图片时优先复用本机 `mockup-generator`，缺失时需 Git、网络和仓库读取权限，从 `Mad11x/CodeXSkill` 的 main 分支安装到 `~/.agents/skills/mockup-generator`。
 
 ## 建单配置
 
