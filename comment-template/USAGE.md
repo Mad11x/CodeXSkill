@@ -7,7 +7,7 @@
 | `创建 Comment，删除照片前增加确认弹窗` | 英文建议、Reason、Before、After 和两组 Mockup |
 | `替换文案，把 Filter 改为 Filters` | 原文、Change to、新文案、Reason、Before、ChatGPT 评审截图和两组 Mockup |
 | `取消 Comment，保留现有链接能避免重复入口，奥迪` | 以 Cancel this Comment. 开头，附理由和一组风格合图 |
-| `拒绝` 或 `reject`，附原建议和理由 | 只返回一行英文 Reason |
+| `拒绝` 或 `reject`，附原建议和理由 | 第一行是英文 Reason，第二行是对应的简体中文译文 |
 | `优化` 或 `建议`，附截图或录屏 | 中文编号建议，涵盖设计、交互和文案。每条配本地 Before / After 对比图，不上传 |
 | `上传图片` | 只上传指定图片，返回链接 |
 | `生成 Mockup，保时捷` / `生成两组 Mockup` | 一组风格版，或风格版和无品牌版各一组。默认只上传合图，每行一个链接 |
