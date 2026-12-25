@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read visible Todo and unlabelled Writer comments on one MS / DE4 work item."""
+"""Read visible Todo comments and replies on one MS / DE4 work item."""
 import argparse
 from base64 import b64decode
 from binascii import Error as Base64Error
@@ -12,24 +12,21 @@ from detail import item_heading, reference, visible_text, work_item
 from todo import BASE, PROJECT_ID, RTError, get, local_time, pages, resolve_creators, stored_key
 
 
-def matches_status(row, content):
-    """RT encodes comment status as a text reaction, not the work item's state."""
+def has_todo_status(row):
+    """Check the comment's own active text reactions for Todo."""
     if "comment_reactions" not in row:
         raise RTError("RT 未返回评论状态字段，无法确认哪些评论是 Todo。")
-    has_status = False
     for reaction in row["comment_reactions"] or []:
         if reaction.get("deleted_at") or reaction.get("is_deleted"):
             continue
         text_label = (reaction.get("text_label") or "").strip()
         if text_label:
-            has_status = True
             if text_label.casefold() == "todo":
                 return True
             continue
         value = reaction.get("reaction") or ""
         if not value.startswith("text:"):
             continue
-        has_status = True
         encoded = value[5:]
         try:
             label = b64decode(encoded + "=" * (-len(encoded) % 4), altchars=b"-_", validate=True)
@@ -37,21 +34,20 @@ def matches_status(row, content):
             continue
         if label.strip().lower() == b"todo":
             return True
-    return not has_status and bool(re.search(r"\bwriter\s+comment\b", content, re.IGNORECASE))
+    return False
 
 
-def is_marker_or_cancel(content):
+def is_marker(content):
     text = " ".join(content.casefold().split())
     text = re.sub(r"^writer comment\s*[:：]\s*", "", text)
-    # Keep substantive comments that mention an API or a Cancel button.
-    return bool(re.fullmatch(r"(?:api|qc|cancel(?:led|ed)?)\s*[.!。！]?", text)
-                or re.search(r"\bcancel this comment\b", text))
+    return bool(re.fullmatch(r"(?:api|qc)\s*[.!。！]?", text))
 
 
 def comments(api, ref):
     item = work_item(api, ref)
     path = BASE + "work-items/" + item["id"] + "/comments/"
     unique = {}
+    cancelled_parents = set()
     for row in pages(api, path):
         # RT uses issue/project/actor, upstream v2 uses *_id.
         if ((row.get("issue") or row.get("work_item_id")) != item["id"]
@@ -62,7 +58,11 @@ def comments(api, ref):
             continue
         # A real review or reply can also trigger a workflow change.
         content = visible_text(row.get("comment_html"), row.get("comment_stripped"))
-        if not content or is_marker_or_cancel(content) or not matches_status(row, content):
+        if re.match(r"cancel\s+this\s+comment\b", content, re.IGNORECASE):
+            if row.get("parent_id"):
+                cancelled_parents.add(row["parent_id"])
+            continue
+        if not content or is_marker(content) or not has_todo_status(row):
             continue
         actor = row.get("actor_id") or row.get("actor")
         if isinstance(actor, dict):
@@ -74,6 +74,9 @@ def comments(api, ref):
             "parent": row.get("parent_id"),
         }
 
+    # A cancelled parent can still carry Todo and appear on either side of a page boundary.
+    for parent_id in cancelled_parents:
+        unique.pop(parent_id, None)
     ordered = sorted(unique, key=lambda key: unique[key]["time"])
     numbers = {key: n for n, key in enumerate(ordered, 1)}
     warning = None
