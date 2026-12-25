@@ -88,6 +88,24 @@ class TestRT(unittest.TestCase):
             with self.assertRaises(rt.RTError):
                 rt.render(dict(self.data, **change))
 
+    def test_multiple_after_links_have_separate_lines_in_order(self):
+        urls = [self.data["after"], "https://s.utui.cc/u/photos", "https://s.utui.cc/u/video"]
+        html = rt.render(dict(self.data, after=urls))["description_html"]
+        first = "https://s.utui.cc/u/edited?a=1&amp;b=2"
+        links = "".join(f'<br><a href="{u}">{u}</a>' for u in (first, *urls[1:]))
+        self.assertEqual(html.count("<p>After:"), 1)
+        self.assertIn(f"<p>After:{links}</p><p>Mockup from ChatGPT: ", html)
+        self.assertIn("<p>Content: A &lt; B</p>", html)
+        self.assertEqual(rt.render(dict(self.data, after=urls[:1])), rt.render(self.data))
+
+    def test_invalid_after_list_rejects_entire_request(self):
+        valid = self.data["after"]
+        bad_items = ("XXX", "", None, 42, [valid], "http://example.com/photo", "https://user@host/image",
+                     valid + "\nhttps://s.utui.cc/u/second", self.data["before"], self.data["mockup"], valid)
+        for after in [[], ["XXX"], *([valid, bad] for bad in bad_items)]:
+            with self.subTest(after=after), self.assertRaises(rt.RTError):
+                rt.render(dict(self.data, after=after))
+
     def test_long_reason_is_preserved_and_escaped(self):
         reason = ('Users looking for the U.S. Virgin Islands may start by typing "U.S." '
                   'If the United States appears first, they may select the wrong dialing code.')

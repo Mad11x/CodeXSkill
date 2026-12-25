@@ -94,8 +94,10 @@ def render(data):
             raise RTError("Missing or invalid " + key)
         return text.strip()
 
-    def link(key):
-        value = field(key)
+    def link(key, value):
+        if not isinstance(value, str):
+            raise RTError("Missing or invalid " + key)
+        value = value.strip()
         if value == "XXX":
             return value
         url = urlsplit(value)
@@ -113,13 +115,21 @@ def render(data):
     prompt = field("prompt") if "prompt" in data else (
         "Generate 10 distinctly different artistic high-end " + field("style") +
         "-style mockups with a white background and present them together in a single image.")
-    before, mockup = link("before"), link("mockup")
+    before = link("before", data.get("before"))
+    mockup = link("mockup", data.get("mockup"))
     # Older text-only requests have no image fields beyond the two placeholders.
-    after = "XXX" if "after" not in data and before == mockup == "XXX" else link("after")
-    if after != "XXX" and after in (before, mockup):
+    after = data.get("after", "XXX" if before == mockup == "XXX" else None)
+    if isinstance(after, list):
+        links = [link(f"after[{i}]", value) for i, value in enumerate(after)]
+        if not links or "XXX" in links or len(set(links)) != len(links):
+            raise RTError("After must contain distinct edited screenshot URLs")
+    else:
+        links = [link("after", after)]
+    if any(item != "XXX" and item in (before, mockup) for item in links):
         raise RTError("After must link to the edited screenshot")
+    after_line = "After: " + links[0] if len(links) == 1 else "After:<br>" + "<br>".join(links)
     lines = ["Content: " + escape(suggestion), "Reason: " + escape(reason), "Before: " + before,
-             "After: " + after, "Mockup from ChatGPT: " + mockup + "<br>Prompts: " + escape(prompt)]
+             after_line, "Mockup from ChatGPT: " + mockup + "<br>Prompts: " + escape(prompt)]
     return {"name": "SeniorMatch-" + title, "description_html": "".join("<p>" + s + "</p>" for s in lines)}
 
 
